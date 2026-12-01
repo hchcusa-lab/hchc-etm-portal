@@ -1,0 +1,132 @@
+diff --git a/build/cjs/src/file.js b/build/cjs/src/file.js
+index 16e24d3b045fb67d87f34c8301325b1b089e5145..bb4f50b9e5c7986f8f0bd6bef067668bca154f82 100644
+--- a/build/cjs/src/file.js
++++ b/build/cjs/src/file.js
+@@ -1030,7 +1030,14 @@ class File extends index_js_1.ServiceObject {
+         const tailRequest = options.end < 0;
+         let validateStream = undefined;
+         let request = undefined;
++        let downloadStream;
++        let responseStream;
+         const throughStream = new util_js_2.PassThroughShim();
++        throughStream.once('close', () => {
++            downloadStream?.abort?.();
++            downloadStream?.destroy();
++            responseStream?.destroy();
++        });
+         let crc32c = true;
+         let md5 = false;
+         if (typeof options.validation === 'string') {
+@@ -1053,11 +1060,8 @@ class File extends index_js_1.ServiceObject {
+         }
+         const onComplete = (err) => {
+             if (err) {
+-                // There is an issue with node-fetch 2.x that if the stream errors the underlying socket connection is not closed.
+-                // This causes a memory leak, so cleanup the sockets manually here by destroying the agent.
+-                if (request === null || request === void 0 ? void 0 : request.agent) {
+-                    request.agent.destroy();
+-                }
++                // The transport now cancels this fetch on close. Destroying
++                // its shared agent would also abort unrelated downloads.
+                 throughStream.destroy(err);
+             }
+         };
+@@ -1071,6 +1075,11 @@ class File extends index_js_1.ServiceObject {
+         //      gzip'd content. We then send it through decompressed, if
+         //      applicable, to the user.
+         const onResponse = (err, _body, rawResponseStream) => {
++            responseStream = rawResponseStream;
++            if (throughStream.destroyed) {
++                rawResponseStream.destroy();
++                return;
++            }
+             if (err) {
+                 // Get error message from the body.
+                 void (async () => {
+@@ -1131,7 +1140,9 @@ class File extends index_js_1.ServiceObject {
+             if (isCompressed && options.decompress) {
+                 transformStreams.push(zlib.createGunzip());
+             }
+-            (0, stream_1.pipeline)(rawResponseStream, ...transformStreams, throughStream, onComplete);
++            // Consume the transport once, rather than piping its raw response a
++            // second time alongside teeny-request's own pipeline.
++            (0, stream_1.pipeline)(downloadStream, ...transformStreams, throughStream, onComplete);
+         };
+         // Authenticate the request, then pipe the remote API request to the stream
+         // returned to the user.
+@@ -1160,7 +1171,8 @@ class File extends index_js_1.ServiceObject {
+             if (options[util_js_1.GCCL_GCS_CMD_KEY]) {
+                 reqOpts[util_js_1.GCCL_GCS_CMD_KEY] = options[util_js_1.GCCL_GCS_CMD_KEY];
+             }
+-            this.requestStream(reqOpts)
++            downloadStream = this.requestStream(reqOpts);
++            downloadStream
+                 .on('error', err => {
+                 throughStream.destroy(err);
+             })
+diff --git a/build/esm/src/file.js b/build/esm/src/file.js
+index e94b334de355e07a904473a5723ddc8892b6c45a..f3480791a75fbed1c1b9f9d4ed8a964c7b76c1f1 100644
+--- a/build/esm/src/file.js
++++ b/build/esm/src/file.js
+@@ -990,7 +990,14 @@ class File extends ServiceObject {
+         const tailRequest = options.end < 0;
+         let validateStream = undefined;
+         let request = undefined;
++        let downloadStream;
++        let responseStream;
+         const throughStream = new PassThroughShim();
++        throughStream.once('close', () => {
++            downloadStream?.abort?.();
++            downloadStream?.destroy();
++            responseStream?.destroy();
++        });
+         let crc32c = true;
+         let md5 = false;
+         if (typeof options.validation === 'string') {
+@@ -1013,11 +1020,8 @@ class File extends ServiceObject {
+         }
+         const onComplete = (err) => {
+             if (err) {
+-                // There is an issue with node-fetch 2.x that if the stream errors the underlying socket connection is not closed.
+-                // This causes a memory leak, so cleanup the sockets manually here by destroying the agent.
+-                if (request === null || request === void 0 ? void 0 : request.agent) {
+-                    request.agent.destroy();
+-                }
++                // The transport now cancels this fetch on close. Destroying
++                // its shared agent would also abort unrelated downloads.
+                 throughStream.destroy(err);
+             }
+         };
+@@ -1031,6 +1035,11 @@ class File extends ServiceObject {
+         //      gzip'd content. We then send it through decompressed, if
+         //      applicable, to the user.
+         const onResponse = (err, _body, rawResponseStream) => {
++            responseStream = rawResponseStream;
++            if (throughStream.destroyed) {
++                rawResponseStream.destroy();
++                return;
++            }
+             if (err) {
+                 // Get error message from the body.
+                 void (async () => {
+@@ -1091,7 +1100,9 @@ class File extends ServiceObject {
+             if (isCompressed && options.decompress) {
+                 transformStreams.push(zlib.createGunzip());
+             }
+-            pipeline(rawResponseStream, ...transformStreams, throughStream, onComplete);
++            // Consume the transport once, rather than piping its raw response a
++            // second time alongside teeny-request's own pipeline.
++            pipeline(downloadStream, ...transformStreams, throughStream, onComplete);
+         };
+         // Authenticate the request, then pipe the remote API request to the stream
+         // returned to the user.
+@@ -1120,7 +1131,8 @@ class File extends ServiceObject {
+             if (options[GCCL_GCS_CMD_KEY]) {
+                 reqOpts[GCCL_GCS_CMD_KEY] = options[GCCL_GCS_CMD_KEY];
+             }
+-            this.requestStream(reqOpts)
++            downloadStream = this.requestStream(reqOpts);
++            downloadStream
+                 .on('error', err => {
+                 throughStream.destroy(err);
+             })

@@ -1,0 +1,204 @@
+[
+  {
+    "slug": "privacy",
+    "title": "Privacy Policy",
+    "publishedAt": "2026-12-01T00:00:00.000Z",
+    "kind": "acknowledgment",
+    "requiresReview": true,
+    "sections": [
+      {
+        "id": "scope",
+        "title": "1. Scope and Overview",
+        "html": "<p>\n              This Privacy Policy applies to the collection, use, and disclosure of information within the HCHC Inc. Executive Portal (\"Portal\"). The Portal is a private, invitation-only environment provided to authorized executive team members and administrators.\n            </p>\n            <p>\n              By accessing and using the Portal, you acknowledge the processing practices described in this document. This policy does not cover public-facing HCHC websites or external services not integrated directly into this authenticated environment.\n            </p>"
+      },
+      {
+        "id": "categories",
+        "title": "2. Categories of Data We Collect",
+        "html": "<p>We process the following categories of data in connection with your use of the Portal:</p>\n            <ul>\n              <li><strong>Identity and Contact Data:</strong> Name, professional email address, title, and contact details provided during the invitation and onboarding process.</li>\n              <li><strong>Professional Profile Data:</strong> Information regarding your role, departmental assignments, and organizational access levels.</li>\n              <li><strong>Authentication and Security Data:</strong> Account identifiers, session and security events, and authentication status. Clerk, our identity provider, handles your password and authentication secrets; HCHC does not receive or store your password.</li>\n              <li><strong>Uploaded Files and Metadata:</strong> Documents, images, and other materials you submit to the Portal, which are held in secure quarantine until administrator review, along with associated file metadata.</li>\n              <li><strong>Portal Activity and Audit Records:</strong> Access-related events, profile changes, file uploads, approvals, and other administrative or operational actions performed within the Portal.</li>\n              <li><strong>Scheduling and Integration Data:</strong> Scheduling links, selected class or meeting information, and booking details that you choose to provide to an integrated provider.</li>\n              <li><strong>AI Assistant Inputs and Outputs:</strong> Prompts, queries, and instructions submitted to the governed department operations assistant, along with the corresponding generated responses and decision-support outputs.</li>\n            </ul>"
+      },
+      {
+        "id": "sources",
+        "title": "3. Sources of Data",
+        "html": "<p>\n              Data is collected directly from you when interacting with the Portal, automatically generated through your active usage and system logging, and provided by HCHC administrators who provision your access and update organizational profiles.\n            </p>"
+      },
+      {
+        "id": "purposes",
+        "title": "4. Purposes and Legal Bases for Processing",
+        "html": "<p>\n              We process your information to provide secure access to the Portal, facilitate executive operations, maintain strict audit trails for compliance, improve internal communication, and protect against unauthorized access.\n            </p>\n            <p>\n              Where applicable under relevant privacy frameworks, our processing is based on legitimate business interests, the performance of contractual obligations, and compliance with our legal and regulatory duties.\n            </p>"
+      },
+      {
+        "id": "sharing",
+        "title": "5. Data Sharing and Third-Party Subprocessors",
+        "html": "<p>\n              We do not sell your personal data. We share information only with trusted, authorized service providers necessary to operate the Portal, including:\n            </p>\n            <ul>\n              <li><strong>Authentication:</strong> Clerk (identity management and secure login).</li>\n              <li><strong>Infrastructure:</strong> Secure cloud hosting, database, and object storage providers.</li>\n              <li><strong>Communications:</strong> Resend (transactional email delivery).</li>\n              <li><strong>Productivity:</strong> Google Drive and Sheets (document and structured data integration).</li>\n              <li><strong>Scheduling:</strong> Calendly (coordination of meetings and training).</li>\n              <li><strong>Media:</strong> YouTube (embedded video content delivery).</li>\n              <li><strong>Internal:</strong> Authorized internal HCHC administrators for operational oversight.</li>\n            </ul>"
+      },
+      {
+        "id": "retention",
+        "title": "6. Data Retention Principles",
+        "html": "<p>\n              Data is retained only as long as reasonably necessary to fulfill the operational, legal, and compliance purposes for which it was collected. Specific retention periods are determined by HCHC's internal data governance policies and applicable legal obligations, prioritizing data minimization. We do not commit to specific universal retention periods as they vary by data category and jurisdiction.\n            </p>"
+      },
+      {
+        "id": "security",
+        "title": "7. Data Security Measures",
+        "html": "<p>\n              We use reasonable technical and organizational safeguards designed to protect your information. These include HTTPS for data in transit, role-based access controls, private storage and automated quarantine of uploaded files pending administrative review, provider security controls, and audit logging of consequential actions. Security features and provider controls may change as the Portal evolves.\n            </p>\n            <p>\n              However, no digital system can guarantee absolute security. You are responsible for protecting your credentials and utilizing secure networks when accessing the Portal.\n            </p>"
+      },
+      {
+        "id": "rights",
+        "title": "8. Individual Rights and Requests",
+        "html": "<p>\n              Depending on your jurisdiction, you may have rights to access, correct, delete, or restrict the processing of your personal information. To submit such requests, please use the contact information provided at the end of this policy. We will review and respond to authenticated requests in accordance with applicable law.\n            </p>"
+      },
+      {
+        "id": "jurisdiction-rights",
+        "title": "9. U.S. State and Other Jurisdiction Rights",
+        "html": "<p>\n              Residents of certain U.S. states or other international jurisdictions may have specific statutory rights regarding their personal data (such as rights under the CCPA/CPRA, VCDPA, CPA, etc.). We are committed to complying with applicable regional privacy laws regarding data access, transparency, and the processing of personal data.\n            </p>"
+      },
+      {
+        "id": "children",
+        "title": "10. Children's Privacy",
+        "html": "<p>\n              The Portal is strictly designed for professional, adult use. We do not knowingly collect, solicit, or maintain personal information from individuals under the age of 18.\n            </p>"
+      },
+      {
+        "id": "international-transfers",
+        "title": "11. International Data Transfers",
+        "html": "<p>\n              Information may be processed, stored, and transferred to jurisdictions outside your home country where HCHC or its service providers operate. Where a law requires transfer safeguards, HCHC will evaluate and use an appropriate mechanism for the transfer. Contact us for current information about applicable safeguards.\n            </p>"
+      },
+      {
+        "id": "breach",
+        "title": "12. Breach Notification",
+        "html": "<p>\n              In the event of a confirmed data security incident that materially compromises the confidentiality or integrity of your personal data, we will notify you and relevant regulatory authorities in accordance with our incident response procedures and applicable legal requirements.\n            </p>"
+      },
+      {
+        "id": "no-sale",
+        "title": "13. No Sale or Targeted Advertising",
+        "html": "<p>\n              We do not sell your personal data. Furthermore, we do not share your information with third parties for the purposes of cross-context behavioral advertising or targeted marketing.\n            </p>"
+      },
+      {
+        "id": "prohibited-data",
+        "title": "14. Prohibited Data Uploads (Warning)",
+        "html": "<div class=\"rounded border-l-4 border-destructive bg-destructive/10 p-5 my-6\">\n              <strong class=\"block text-destructive mb-2\">CRITICAL WARNING: Regulated Data</strong>\n              <p class=\"text-sm m-0\">\n                Users must not upload, transmit, or store highly regulated data within this Portal unless HCHC has separately authorized a specific, compliant workflow. This Portal is <strong>not</strong> certified by default for HIPAA or GDPR compliance.\n              </p>\n              <p class=\"text-sm mt-3 mb-0\">\n                <strong>Prohibited data includes:</strong> Patient Health Information (PHI), patient records, payment card information (PCI), bank account details, state or federal tax IDs, Social Security Numbers (SSNs), unencrypted passwords, API keys, and similarly sensitive categories.\n              </p>\n            </div>"
+      }
+    ]
+  },
+  {
+    "slug": "terms",
+    "title": "Terms of Use",
+    "publishedAt": "2026-12-01T00:00:00.000Z",
+    "kind": "acceptance",
+    "requiresReview": true,
+    "sections": [
+      {
+        "id": "eligibility",
+        "title": "1. Eligibility and Invitation-Only Access",
+        "html": "<p>\n              Access to the Portal is strictly by invitation only and is limited to authorized HCHC executive team members, verified partners, and designated administrators. By accepting an invitation and authenticating, you represent that you are authorized to act on behalf of HCHC in utilizing these systems.\n            </p>"
+      },
+      {
+        "id": "security",
+        "title": "2. Account Security and Credentials",
+        "html": "<p>\n              You are entirely responsible for maintaining the confidentiality of your authentication credentials. You must immediately notify administrators of any suspected compromise, unauthorized access, or loss of your authenticated device. Account sharing, including delegating access to assistants without formal provisioning, is strictly prohibited.\n            </p>"
+      },
+      {
+        "id": "confidentiality",
+        "title": "3. Confidential and Proprietary Information",
+        "html": "<p>\n              All information, documentation, communications, and data accessed through the Portal is considered confidential and proprietary to HCHC Inc. You may only use this information for authorized HCHC business purposes. You agree not to distribute, publish, or otherwise disclose Portal contents to unauthorized external parties.\n            </p>"
+      },
+      {
+        "id": "acceptable-use",
+        "title": "4. Acceptable Use of the Portal",
+        "html": "<p>\n              You agree to use the Portal in a lawful, professional manner. You will not attempt to bypass security controls, disrupt service operations, test system vulnerabilities without explicit authorization, or engage in any activity that compromises the integrity or availability of the platform.\n            </p>"
+      },
+      {
+        "id": "uploads",
+        "title": "5. Uploads, Permissions, and Content Quarantine",
+        "html": "<p>\n              By uploading documents to the Portal, you grant HCHC the necessary rights to store, review, and process those files. All uploads are subject to an initial security quarantine and require explicit administrator approval before they achieve broader visibility within the Portal. HCHC reserves the right to reject, delete, or permanently quarantine any upload that violates our policies or poses a security risk.\n            </p>"
+      },
+      {
+        "id": "ai-assistant",
+        "title": "6. AI Assistant Limitations and Human Review",
+        "html": "<p>\n              The governed department operations assistant (\"AI Assistant\") provides decision-support and workflow automation based on provided inputs. \n            </p>\n            <p>\n              <strong>Disclaimer:</strong> The AI Assistant's outputs do not constitute professional, legal, medical, or financial advice. The models may occasionally generate inaccurate or incomplete information. All consequential actions, communications, or strategic decisions based on AI-generated insights require independent human review and verification.\n            </p>"
+      },
+      {
+        "id": "third-party",
+        "title": "7. Third-Party Services and Integrations",
+        "html": "<p>\n              The Portal integrates with external third-party services to provide complete functionality (e.g., Clerk, Resend, Google, Calendly). Your interactions with these services via the Portal are subject to their respective terms and uptime capabilities. HCHC is not responsible for outages or disruptions caused by these underlying infrastructure providers.\n            </p>"
+      },
+      {
+        "id": "termination",
+        "title": "8. Suspension and Termination",
+        "html": "<p>\n              HCHC reserves the right to suspend or permanently terminate your access to the Portal at any time, without prior notice or liability, for security reasons, violation of these Terms, or changes in your employment, contract, or authorization status.\n            </p>"
+      },
+      {
+        "id": "disclaimers",
+        "title": "9. Disclaimers of Warranties",
+        "html": "<p>\n              THE PORTAL AND ALL ASSOCIATED CONTENT ARE PROVIDED ON AN \"AS IS\" AND \"AS AVAILABLE\" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. HCHC EXPLICITLY DISCLAIMS ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE PORTAL WILL BE UNINTERRUPTED, ERROR-FREE, OR COMPLETELY SECURE.\n            </p>"
+      },
+      {
+        "id": "liability",
+        "title": "10. Limitation of Liability and Indemnity",
+        "html": "<p>\n              To the maximum extent permitted by applicable law, HCHC, its officers, directors, and administrators shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of, or inability to use, the Portal. You agree to indemnify, defend, and hold harmless HCHC from any claims, losses, or damages resulting from your violation of these Terms or your unauthorized disclosure of data.\n            </p>"
+      },
+      {
+        "id": "governing-law",
+        "title": "11. Governing Law and Dispute Resolution",
+        "html": "<p>\n              These Terms shall be governed by and construed in accordance with the laws of the jurisdiction in which HCHC Inc. is principally organized, without regard to its conflict of law provisions. Any legal actions or proceedings related to the Portal shall be brought exclusively in the applicable courts of that jurisdiction.\n            </p>"
+      },
+      {
+        "id": "modifications",
+        "title": "12. Modifications to Terms",
+        "html": "<p>HCHC may publish updated Terms to reflect operational or legal changes. Material updates require you to review and explicitly accept the new version before continuing to use the Portal.</p>"
+      },
+      {
+        "id": "contact",
+        "title": "13. Contact Information",
+        "html": "<p>\n              For legal inquiries, notices regarding these Terms, or to report a violation, please contact HCHC administration at:\n              <br />\n              <a href=\"mailto:hchcusa@gmail.com\" class=\"inline-flex items-center gap-1 font-medium text-primary hover:underline mt-2\">\n                hchcusa@gmail.com\n              </a>\n            </p>"
+      }
+    ]
+  },
+  {
+    "slug": "acceptable-use",
+    "title": "Acceptable Use & Confidentiality",
+    "publishedAt": "2026-12-01T00:00:00.000Z",
+    "kind": "acceptance",
+    "requiresReview": true,
+    "sections": [
+      {
+        "id": "authorized-access",
+        "title": "1. Authorized Access and Least Privilege",
+        "html": "<p>\n              Access to Portal resources is granted strictly based on the principle of least privilege. You are authorized to access only the data, features, and departmental areas necessary to perform your specific executive functions. Browsing or attempting to access restricted organizational data outside your purview is a violation of this policy.\n            </p>"
+      },
+      {
+        "id": "credential-protection",
+        "title": "2. Credential Protection and No Sharing",
+        "html": "<p>\n              You must protect your access credentials at all times. Sharing accounts, passwords, or multi-factor authentication devices with colleagues, subordinates, third-party contractors, or automated systems is fundamentally prohibited. Every individual requiring access must be provisioned their own distinct account.\n            </p>"
+      },
+      {
+        "id": "prohibited-actions",
+        "title": "3. Prohibited Actions",
+        "html": "<p>Users are expressly prohibited from engaging in the following activities:</p>\n            <ul>\n              <li>Utilizing automated scraping, crawling, or bulk-extraction tools to download Portal data.</li>\n              <li>Attempting to bypass approval workflows, quarantine systems, or access controls.</li>\n              <li>Uploading malicious payloads, malware, corrupted files, or destructive code.</li>\n              <li>Reverse engineering Portal integrations or probing APIs for vulnerabilities.</li>\n              <li>Using the Portal to transmit harassing, discriminatory, or unlawful communications.</li>\n            </ul>"
+      },
+      {
+        "id": "regulated-data",
+        "title": "4. Restriction on Regulated Data",
+        "html": "<p>\n              Do not transmit sensitive, highly regulated information through the Portal. This explicitly includes Patient Health Information (PHI), patient medical records, payment card data, and government-issued identification numbers. The Portal serves as an executive operations workspace, not a certified system of record for patient or core financial data.\n            </p>"
+      },
+      {
+        "id": "incident-reporting",
+        "title": "5. Incident Reporting Obligations",
+        "html": "<p>\n              You must immediately report any suspected security incidents, unauthorized access, unintended data exposure, or anomalous system behavior to HCHC administrators. Timely reporting is critical to mitigating potential operational or security impacts.\n            </p>"
+      },
+      {
+        "id": "survival",
+        "title": "6. Survival of Confidentiality Obligations",
+        "html": "<p>\n              Your obligation to protect confidential information, strategic plans, and communications accessed within the Portal survives the termination of your access rights or separation from HCHC, subject to applicable law and any written HCHC agreement.\n            </p>"
+      },
+      {
+        "id": "return-deletion",
+        "title": "7. Return and Deletion of Information",
+        "html": "<p>\n              Upon the termination of your authorization or at the request of HCHC administrators, you must promptly return or securely delete any Portal data downloaded, exported, or cached on your personal or unmanaged devices, subject to any prevailing legal retention holds.\n            </p>"
+      },
+      {
+        "id": "human-gates",
+        "title": "8. Human Approval Gates and Consequential Actions",
+        "html": "<p>\n              Certain consequential actions initiated within the Portal—particularly those involving the AI Assistant processing document analysis, bulk communications, or policy alterations—are designed to require manual approval gates. You must not attempt to circumvent these required human reviews. Executive oversight is mandatory for operational execution.\n            </p>"
+      }
+    ]
+  }
+]

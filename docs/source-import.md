@@ -32,9 +32,12 @@ verification results are not evidence that this imported branch was tested.
 - Prune workspace lockfile entries for the excluded mockup/video applications
   and refresh compatible vulnerable transitive dependencies.
 - Add repository setup and import verification documentation.
+- Follow-up authentication fix: use Clerk's verified session subject rather
+  than an optional custom `userId` claim in portal and invitation guards, with
+  offline HTTP regression tests and a read-only development-key check.
 
-No authentication, authorization, business workflow, production schema,
-provider credential, or live deployment changes are intended.
+Apart from that identity-selection correction, no business workflow,
+production schema, provider credential, or live deployment changes are intended.
 
 ## Database provisioning
 

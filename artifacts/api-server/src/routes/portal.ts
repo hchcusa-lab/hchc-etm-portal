@@ -175,9 +175,7 @@ async function continueWithPolicyGate(req: AuthedRequest, res: Response, next: N
   next();
 }
 async function requirePortalUser(req: AuthedRequest, res: Response, next: NextFunction): Promise<void> {
-  const auth = getAuth(req);
-  const candidateUserId = auth?.sessionClaims?.userId || auth?.userId;
-  const clerkUserId = typeof candidateUserId === "string" ? candidateUserId : undefined;
+  const clerkUserId = getAuth(req).userId;
   if (!clerkUserId) { res.status(401).json({ error: "Unauthorized" }); return; }
   try {
     let [user] = await db.select().from(portalUsersTable).where(eq(portalUsersTable.clerkUserId, clerkUserId));
@@ -1198,9 +1196,7 @@ router.post("/invitations/preview", rateLimit({ windowMs: 60_000, limit: 20, sta
 router.post("/invitations/redeem", rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false }), async (req, res): Promise<void> => {
   const body = RedeemInvitationBody.safeParse(req.body);
   if (!body.success) { res.status(400).json({ error: "Explicit policy acceptance and a valid invitation are required" }); return; }
-  const auth = getAuth(req);
-  const candidateUserId = auth?.sessionClaims?.userId || auth?.userId;
-  const clerkUserId = typeof candidateUserId === "string" ? candidateUserId : undefined;
+  const clerkUserId = getAuth(req).userId;
   if (!clerkUserId) { res.status(401).json({ error: "Sign in before redeeming this invitation" }); return; }
   if (!matchesCurrentPolicyRelease(body.data.versionIds)) {
     res.status(409).json({ error: "The policy release changed. Reload and review the current policies." }); return;

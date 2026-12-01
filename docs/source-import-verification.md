@@ -17,6 +17,9 @@ secrets, databases, uploaded documents, or member records were copied.
   audiences and retained immutable signature evidence.
 - One course-booking database integration test covering capacity and host
   availability.
+- Nine authentication tests (eight scenarios plus their parent test) and seven
+  credential-check tests passed after the identity fix: 134 passing automated
+  tests in total. Full workspace typecheck and build also passed after the fix.
 - Fresh database provisioning from the current Drizzle declarations, followed
   by the existing legacy migration runner and reference-data reconciliation.
 - Avatar manifest integrity: 48 entries, 11 identities, checksum-consistent
@@ -26,20 +29,47 @@ secrets, databases, uploaded documents, or member records were copied.
   Both packages exist in the registry and declare MIT licenses. No new direct
   application dependency was added.
 - Pattern-based credential scan across imported text/config files. The only
-  matches were intentional credential-bearing URL rejection fixtures in four
-  existing tests; no hardcoded credentials were found. This is a bounded scan,
-  not a guarantee that every possible secret format was detected.
+  baseline matches were intentional credential-bearing URL rejection fixtures
+  in four existing tests; no real hardcoded credentials were found. Authentication
+  fixtures use clearly synthetic values and an ephemeral runtime signing key.
+  This is a bounded scan, not a guarantee that every possible secret format was
+  detected.
 - Byte-for-byte source comparison against the imported snapshot. Differences
   were restricted to ignore rules, build/setup metadata, lockfile refresh,
-  documentation, and omission of the automatic schema-push hook. Application
-  workflow code was unchanged.
+  documentation, and omission of the automatic schema-push hook in the initial
+  import. The follow-up authentication change intentionally corrects the two
+  portal/invitation guards to trust Clerk's verified subject, not a custom claim.
+
+## Authentication follow-up
+
+- A read-only check in the original project confirmed that its existing secret
+  is accepted by Clerk, the instance is development, its frontend/backend
+  publishable keys match, and backend/frontend signing keys belong to the same
+  instance. No credentials were copied to the sandbox or logged.
+- The isolated HTTP suite exercises the actual Clerk Express middleware with
+  RSA-signed synthetic sessions, an ephemeral in-memory key, and a dedicated
+  local `portal_auth_test` database. Production mode, other database names,
+  remote hosts, and non-loopback `fetch` requests are rejected. Only test fixtures
+  are inserted; no real Clerk users are created.
+- The suite reproduced the original wrong-account resolution when a signed
+  session's custom `userId` disagreed with its subject. Both affected guards
+  now use `getAuth(req).userId`. This demonstrates a code defect with controlled
+  claims, not that an attacker controlled such claims or exploited a live instance.
+- Coverage includes anonymous/forged requests, correct signatures, expiration,
+  wrong signing keys, suspended/pending accounts, legal-policy gating,
+  administrator separation, cross-user profile isolation, conflicting custom
+  claims, and subject-less portal/invitation requests.
+- Seven credential-check tests cover missing/production/mixed credentials,
+  frontend mismatch, untrusted hosts, successful key pairing, instance mismatch,
+  and sanitized HTTP/network/malformed-response failures.
 
 ## Not verified / not release-ready
 
-- Clerk development credentials were not configured. Real sign-in, invitation
-  redemption, authenticated UI role separation, and complete document/policy
-  browser journeys were not exercised. No application preview or browser
-  recording is claimed.
+- The original project's development credentials are valid but are not available
+  to the separate repository sandbox. Real browser sign-in, complete invitation
+  redemption, authenticated UI role separation, session revocation, and complete
+  document/policy browser journeys were not exercised. The offline signature
+  tests do not prove those live journeys. No browser recording is claimed.
 - Real Replit storage, Sheets intake, email delivery, scheduling providers, and
   CNA Buddy SSO were not exercised. Unit tests with controlled transports are
   not evidence about those live services.

@@ -56,6 +56,43 @@ configure that proxy itself. The API health route is `/api/healthz`.
 Read [the HTTP security notes](artifacts/api-server/SECURITY.md) before changing
 the trusted proxy topology or Clerk proxy settings.
 
+## Authentication checks
+
+The automated authentication suite does not need your Clerk keys. It runs the
+real Clerk Express middleware with an ephemeral, in-memory signing key and
+synthetic local portal users. It does not sign into Clerk, create Clerk users,
+or enable a production authentication bypass. Test `fetch` requests are restricted
+to loopback, and the normal API workers are not started.
+
+Provision a **disposable local database named `portal_auth_test`**, then run:
+
+```sh
+AUTH_TEST_DATABASE_URL='postgresql://root@localhost/portal_auth_test?host=/var/run/postgresql'
+export AUTH_TEST_DATABASE_URL
+DATABASE_URL="$AUTH_TEST_DATABASE_URL" pnpm --filter @workspace/db push
+pnpm test:auth
+```
+
+Replace `root` with your local PostgreSQL role. The example uses the Linux local
+socket; a local TCP connection is also accepted. The test rejects production
+mode, other database names, remote database hosts, and additional connection
+options. It creates only synthetic fixtures, cleans up its own user records,
+and does not use the regular `DATABASE_URL` as a fallback.
+
+To check **existing development credentials**, run `pnpm auth:check` in the
+environment where those keys already exist. This read-only check confirms that
+Clerk accepts the secret key, the instance is development, the public/private
+keys identify the same instance, and any configured frontend key matches.
+It prints statuses only; no credential values or provider response bodies.
+Production keys, redirects, and non-Clerk hosts are rejected.
+
+In Replit, keys saved in a project's Secrets are available to that project's
+runtime, not automatically to a separate repository sandbox. Do not repeatedly
+request them through an unavailable chat form or copy them through chat.
+Browser sign-in, email verification, invitation redemption, and session
+revocation still need a reachable frontend/API with that existing development
+instance configured and a disposable application database.
+
 ## Hosting and private assets
 
 This source import does not change the existing Replit deployment, domains,

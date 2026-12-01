@@ -9,6 +9,7 @@
     "ingest:avatars": "node ./build.mjs && node --enable-source-maps ./dist/scripts/ingestAvatarArchive.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "test": "node --test src/lib/*.test.ts",
+    "test:auth": "esbuild src/lib/authentication.integration.ts --bundle --platform=node --format=cjs --external:pg-native --external:pino --external:pino-http --outfile=generated-artifacts/authentication.cjs && node --test generated-artifacts/authentication.cjs",
     "test:policy-assignments": "esbuild src/lib/policyAssignments.integration.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=generated-artifacts/policy-assignments.cjs && node --test generated-artifacts/policy-assignments.cjs",
     "test:course-bookings": "esbuild src/lib/courseCohorts.integration.ts --bundle --platform=node --format=cjs --external:pg-native --outfile=generated-artifacts/course-bookings.cjs && node --test generated-artifacts/course-bookings.cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"

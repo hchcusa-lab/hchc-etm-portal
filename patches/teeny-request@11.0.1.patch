@@ -1,0 +1,39 @@
+diff --git a/build/src/index.js b/build/src/index.js
+index a101736025f90dc036155e99c0e0b432291e0bcb..2e557408c76dd5c624e76bd947567aee464c360c 100644
+--- a/build/src/index.js
++++ b/build/src/index.js
+@@ -183,8 +183,14 @@ function teenyRequest(reqOpts, callback) {
+     if (callback === undefined) {
+         // Stream mode
+         const requestStream = streamEvents(new stream_1.PassThrough());
++        const controller = new AbortController();
++        options.signal = controller.signal;
+         // eslint-disable-next-line @typescript-eslint/no-explicit-any
+         let responseStream;
++        requestStream.once('close', () => {
++            controller.abort();
++            responseStream?.destroy();
++        });
+         requestStream.once('reading', () => {
+             if (responseStream) {
+                 (0, stream_1.pipeline)(responseStream, requestStream, () => { });
+@@ -200,6 +206,10 @@ function teenyRequest(reqOpts, callback) {
+         fetch(uri, options).then(res => {
+             teenyRequest.stats.requestFinished();
+             responseStream = res.body;
++            if (requestStream.destroyed) {
++                responseStream.destroy();
++                return;
++            }
+             responseStream.on('error', (err) => {
+                 requestStream.emit('error', err);
+             });
+@@ -207,7 +217,7 @@ function teenyRequest(reqOpts, callback) {
+             requestStream.emit('response', response);
+         }, err => {
+             teenyRequest.stats.requestFinished();
+-            requestStream.emit('error', err);
++            if (!requestStream.destroyed) requestStream.emit('error', err);
+         });
+         // fetch doesn't supply the raw HTTP stream, instead it
+         // returns a PassThrough piped from the HTTP response

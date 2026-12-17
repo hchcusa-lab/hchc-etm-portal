@@ -1,0 +1,822 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: ETM portal API
+servers: [{ url: /api, description: Base API path }]
+paths:
+  /cpr-sessions:
+    get:
+      operationId: getCprSessions
+      responses:
+        "200": { description: Server-priced CPR sessions, content: { application/json: { schema: { $ref: "#/components/schemas/CprCatalog" } } } }
+  /cpr-signups/me:
+    get:
+      operationId: getMyCprSignups
+      responses:
+        "200": { description: My registrations only, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CprSignup" } } } } }
+  /cpr-signups:
+    get:
+      operationId: getAllCprSignups
+      responses:
+        "200": { description: Admin registrations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CprSignup" } } } } }
+    post:
+      operationId: createCprSignup
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CprSignupInput" } } } }
+      responses:
+        "201": { description: Seat reserved, content: { application/json: { schema: { $ref: "#/components/schemas/CprSignup" } } } }
+        "409": { description: Already signed up }
+  /cpr-signups/{id}:
+    patch:
+      operationId: updateCprSignup
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CprSignupUpdate" } } } }
+      responses:
+        "200": { description: Admin updated registration, content: { application/json: { schema: { $ref: "#/components/schemas/CprSignup" } } } }
+  /cpr-signups/export:
+    get:
+      operationId: exportCprSignups
+      responses:
+        "200": { description: Admin CSV, content: { text/csv: { schema: { type: string } } } }
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses: { "200": { description: Healthy, content: { application/json: { schema: { $ref: "#/components/schemas/HealthStatus" } } } } }
+  /portal/me:
+    get:
+      operationId: getPortalMe
+      responses: { "200": { description: Current portal user, content: { application/json: { schema: { $ref: "#/components/schemas/PortalMe" } } } } }
+  /portal/profile:
+    patch:
+      operationId: updatePortalProfile
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ProfileUpdate" } } } }
+      responses: { "200": { description: Updated profile, content: { application/json: { schema: { $ref: "#/components/schemas/Profile" } } } } }
+  /portal/assignments/{id}:
+    patch:
+      operationId: updatePortalAssignment
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AssignmentUpdate" } } } }
+      responses: { "200": { description: Updated assignment, content: { application/json: { schema: { $ref: "#/components/schemas/Assignment" } } } } }
+  /portal/documents:
+    post:
+      operationId: createPortalDocument
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DocumentInput" } } } }
+      responses: { "201": { description: Quarantined document created, content: { application/json: { schema: { $ref: "#/components/schemas/Document" } } } } }
+  /admin/documents:
+    get:
+      operationId: getAdminDocuments
+      responses: { "200": { description: Candidate document review queue, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminDocument" } } } } } }
+  /admin/documents/{id}:
+    patch:
+      operationId: reviewAdminDocument
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DocumentReviewInput" } } } }
+      responses: { "200": { description: Reviewed candidate document, content: { application/json: { schema: { $ref: "#/components/schemas/AdminDocument" } } } } }
+  /portal/departments:
+    get:
+      operationId: getPortalDepartments
+      responses: { "200": { description: Assigned department operations workspaces, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DepartmentWorkspace" } } } } } }
+  /portal/departments/{departmentId}/work-items/{workItemId}:
+    patch:
+      operationId: updatePortalDepartmentWorkItem
+      parameters:
+        - { name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+        - { name: workItemId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentWorkItemUpdate" } } } }
+      responses: { "200": { description: Updated department work item, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentWorkItem" } } } } }
+  /portal/departments/{departmentId}/work-items/{workItemId}/approval-requests:
+    post:
+      operationId: createPortalDepartmentApprovalRequest
+      parameters:
+        - { name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+        - { name: workItemId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentApprovalRequestInput" } } } }
+      responses: { "201": { description: Approval requested, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentApproval" } } } } }
+  /admin/department-agents:
+    get:
+      operationId: getAdminDepartmentAgents
+      responses: { "200": { description: Department agent control center, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminDepartmentAgent" } } } } } }
+  /admin/department-agents/provision-cfo:
+    post:
+      operationId: provisionAdminCfoDepartment
+      responses: { "201": { description: CFO department draft provisioned, content: { application/json: { schema: { $ref: "#/components/schemas/AdminDepartmentAgent" } } } }, "200": { description: Existing CFO department returned, content: { application/json: { schema: { $ref: "#/components/schemas/AdminDepartmentAgent" } } } } }
+  /admin/department-agents/{departmentId}:
+    patch:
+      operationId: updateAdminDepartmentAgent
+      parameters: [{ name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentAgentUpdate" } } } }
+      responses: { "200": { description: Updated department agent, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentAgent" } } } } }
+  /admin/department-agents/{departmentId}/members:
+    post:
+      operationId: assignAdminDepartmentMember
+      parameters: [{ name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentMemberInput" } } } }
+      responses: { "201": { description: Department member assigned, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentMember" } } } } }
+  /admin/department-agents/{departmentId}/blueprints/{blueprintId}:
+    patch:
+      operationId: updateAdminDepartmentBlueprint
+      parameters:
+        - { name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+        - { name: blueprintId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentBlueprintUpdate" } } } }
+      responses: { "200": { description: Updated draft blueprint, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentBlueprint" } } } } }
+  /admin/department-agents/{departmentId}/blueprints/{blueprintId}/review:
+    post:
+      operationId: reviewAdminDepartmentBlueprint
+      parameters:
+        - { name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+        - { name: blueprintId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentBlueprintReviewInput" } } } }
+      responses: { "200": { description: Reviewed department blueprint, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentBlueprint" } } } } }
+  /admin/department-agents/{departmentId}/work-items:
+    post:
+      operationId: createAdminDepartmentWorkItem
+      parameters: [{ name: departmentId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentWorkItemInput" } } } }
+      responses: { "201": { description: Department work item created, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentWorkItem" } } } } }
+  /admin/department-approvals/{approvalId}:
+    patch:
+      operationId: decideAdminDepartmentApproval
+      parameters: [{ name: approvalId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentApprovalDecisionInput" } } } }
+      responses: { "200": { description: Approval decision recorded, content: { application/json: { schema: { $ref: "#/components/schemas/DepartmentApproval" } } } } }
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      responses: { "200": { description: Dashboard summary, content: { application/json: { schema: { $ref: "#/components/schemas/AdminOverview" } } } } }
+  /admin/integrations/{provider}:
+    patch:
+      operationId: updateAdminIntegration
+      parameters: [{ name: provider, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/IntegrationUpdate" } } } }
+      responses: { "200": { description: Integration updated, content: { application/json: { schema: { $ref: "#/components/schemas/Integration" } } } } }
+  /portal/integrations/{provider}/launch:
+    get:
+      operationId: launchPortalIntegration
+      parameters: [{ name: provider, in: path, required: true, schema: { type: string } }]
+      responses: { "302": { description: Redirect to the configured provider }, "409": { description: Provider is not configured } }
+  /admin/intakes:
+    post:
+      operationId: createAdminIntake
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/IntakeInput" } } } }
+      responses: { "201": { description: Intake created, content: { application/json: { schema: { $ref: "#/components/schemas/Intake" } } } } }
+  /admin/intakes/{id}:
+    patch:
+      operationId: updateAdminIntake
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/IntakeUpdate" } } } }
+      responses: { "200": { description: Intake updated, content: { application/json: { schema: { $ref: "#/components/schemas/Intake" } } } } }
+  /admin/invitations:
+    post:
+      operationId: createAdminInvitation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationInput" } } } }
+      responses: { "201": { description: Invitation created, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationCreated" } } } } }
+  /portal/updates:
+    get:
+      operationId: getPortalUpdates
+      responses: { "200": { description: Published updates for the current portal member, content: { application/json: { schema: { $ref: "#/components/schemas/PortalUpdates" } } } } }
+  /portal/updates/{id}/read:
+    post:
+      operationId: markPortalAppUpdateRead
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F-]{36}$" } }]
+      responses: { "200": { description: Update marked read, content: { application/json: { schema: { $ref: "#/components/schemas/UpdateReadResponse" } } } } }
+  /admin/updates:
+    get:
+      operationId: getAdminAppUpdates
+      parameters: [{ name: deploymentId, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 100, pattern: "^[A-Za-z0-9._:-]+$" } }]
+      responses: { "200": { description: Published updates and email batch outcomes, content: { application/json: { schema: { $ref: "#/components/schemas/AdminAppUpdates" } } } } }
+    post:
+      operationId: publishAdminAppUpdate
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AppUpdateInput" } } } }
+      responses: { "201": { description: Published update, content: { application/json: { schema: { $ref: "#/components/schemas/AppUpdatePublishResponse" } } } } }
+  /portal/update-emails/unsubscribe:
+    get:
+      operationId: viewUpdateEmailUnsubscribe
+      parameters: [{ name: token, in: query, required: true, schema: { type: string, minLength: 60, maxLength: 180 } }]
+      responses: { "200": { description: Unsubscribe confirmation page, content: { text/html: { schema: { type: string } } } }, "400": { description: Invalid unsubscribe link } }
+    post:
+      operationId: unsubscribeFromUpdateEmails
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/UpdateEmailUnsubscribeInput" } } } }
+      responses: { "200": { description: Email preference updated, content: { application/json: { schema: { $ref: "#/components/schemas/UpdateEmailUnsubscribeResponse" } } } } }
+  /integrations/google/intake:
+    post:
+      operationId: receiveGoogleIntake
+      parameters: [{ name: x-intake-webhook-secret, in: header, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/IntakeWebhookInput" } } } }
+      responses: { "201": { description: Intake received, content: { application/json: { schema: { $ref: "#/components/schemas/IntakeWebhookResponse" } } } }, "200": { description: Duplicate intake, content: { application/json: { schema: { $ref: "#/components/schemas/IntakeWebhookResponse" } } } } }
+  /integrations/resend/webhook:
+    post:
+      operationId: receiveResendWebhook
+      parameters:
+        - { name: svix-id, in: header, required: true, schema: { type: string } }
+        - { name: svix-timestamp, in: header, required: true, schema: { type: string } }
+        - { name: svix-signature, in: header, required: true, schema: { type: string } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/ResendWebhookInput" } } } }
+      responses: { "200": { description: Resend event processed or previously processed, content: { application/json: { schema: { $ref: "#/components/schemas/ResendWebhookResponse" } } } }, "202": { description: Resend event type ignored } }
+  /admin/avatar-assignments:
+    post:
+      operationId: createAdminAvatarAssignment
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/AvatarAssignmentInput" } } } }
+      responses: { "201": { description: Avatar assigned, content: { application/json: { schema: { $ref: "#/components/schemas/AvatarAssignment" } } } } }
+  /portal/avatar-assets/{id}:
+    get:
+      operationId: servePortalAvatarAsset
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses:
+        "200": { description: Private Avatar asset }
+        "206": { description: Partial private Avatar video asset }
+        "404": { description: Asset unavailable or not authorized }
+  /portal/provider-summaries/{provider}:
+    get:
+      operationId: getPortalProviderSummary
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema: { type: string, enum: [current_lms, moodle, meetings] }
+      responses:
+        "200":
+          description: Read-only provider data belonging to the signed-in member; unavailable providers return empty lists.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProviderSummary" }
+        "401": { description: Sign-in required }
+        "403": { description: Active portal role required }
+        "400": { description: Invalid provider }
+        "429": { description: Too many requests }
+  /portal/training:
+    get:
+      operationId: getPortalTraining
+      responses: { "200": { description: Native training catalog with current-user progress, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/TrainingCourse" } } } } } }
+  /portal/training/{courseId}:
+    patch:
+      operationId: updatePortalTrainingProgress
+      parameters: [{ name: courseId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/TrainingProgressUpdate" } } } }
+      responses: { "200": { description: Updated training progress, content: { application/json: { schema: { $ref: "#/components/schemas/TrainingCourse" } } } } }
+  /portal/meetings:
+    get:
+      operationId: getPortalMeetings
+      responses: { "200": { description: Upcoming native portal briefings, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PortalMeeting" } } } } } }
+  /portal/meetings/{meetingId}/rsvp:
+    patch:
+      operationId: updatePortalMeetingRsvp
+      parameters: [{ name: meetingId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/MeetingRsvpUpdate" } } } }
+      responses: { "200": { description: Meeting RSVP updated, content: { application/json: { schema: { $ref: "#/components/schemas/PortalMeeting" } } } } }
+  /portal/announcements:
+    get:
+      operationId: getPortalAnnouncements
+      responses: { "200": { description: Native portal announcements, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PortalAnnouncement" } } } } } }
+  /portal/announcements/{announcementId}/read:
+    post:
+      operationId: markPortalAnnouncementRead
+      parameters: [{ name: announcementId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Announcement marked read, content: { application/json: { schema: { $ref: "#/components/schemas/PortalAnnouncement" } } } } }
+  /portal/opportunities:
+    get:
+      operationId: getPortalOpportunities
+      responses: { "200": { description: Native opportunity catalog, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PortalOpportunity" } } } } } }
+  /portal/opportunities/{opportunityId}/application:
+    patch:
+      operationId: updatePortalOpportunityApplication
+      parameters: [{ name: opportunityId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/OpportunityApplicationUpdate" } } } }
+      responses: { "200": { description: Opportunity application updated, content: { application/json: { schema: { $ref: "#/components/schemas/PortalOpportunity" } } } } }
+  /portal/calendly/classes:
+    get:
+      operationId: getPortalCalendlyClasses
+      responses: { "200": { description: HCHC class catalogue backed by connected Calendly event types, content: { application/json: { schema: { $ref: "#/components/schemas/CalendlyClassCatalog" } } } } }
+  /portal/course-cohorts:
+    get:
+      operationId: getPortalCourseCohorts
+      responses: { "200": { description: Scheduled course cohorts and the current member's enrollment only, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohortCatalog" } } } } }
+  /portal/course-cohorts/{cohortId}/enrollment:
+    parameters:
+      - { name: cohortId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+    post:
+      operationId: enrollInCourseCohort
+      responses:
+        "200": { description: One seat reserved for all course days, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohort" } } } }
+        "409": { description: "Course full, closed, cancelled, or already started" }
+    delete:
+      operationId: cancelCourseCohortEnrollment
+      responses:
+        "200": { description: Current member's whole-course reservation cancelled, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohort" } } } }
+        "409": { description: Course already started; contact training staff }
+  /admin/course-cohorts:
+    get:
+      operationId: getAdminCourseCohorts
+      responses: { "200": { description: All cohorts including drafts, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohortCatalog" } } } } }
+    post:
+      operationId: createCourseCohort
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohortInput" } } } }
+      responses: { "201": { description: Draft cohort created, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohort" } } } } }
+  /admin/course-cohorts/{cohortId}:
+    parameters:
+      - { name: cohortId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+    put:
+      operationId: updateCourseCohort
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohortInput" } } } }
+      responses:
+        "200": { description: Draft cohort updated, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohort" } } } }
+        "409": { description: Only draft cohorts may be edited }
+  /admin/course-cohorts/{cohortId}/status:
+    parameters:
+      - { name: cohortId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+    patch:
+      operationId: updateCourseCohortStatus
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohortStatusInput" } } } }
+      responses:
+        "200": { description: "Cohort opened, closed, or cancelled without deleting enrollment evidence", content: { application/json: { schema: { $ref: "#/components/schemas/CourseCohort" } } } }
+        "409": { description: Invalid status change or invalid schedule }
+  /admin/course-cohorts/{cohortId}/enrollments:
+    parameters:
+      - { name: cohortId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+    get:
+      operationId: getCourseCohortEnrollments
+      responses: { "200": { description: Administrator-only course roster, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CourseEnrollmentRosterEntry" } } } } } }
+  /invitations/preview:
+    post:
+      operationId: previewInvitation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationToken" } } } }
+      responses: { "200": { description: Invitation preview, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationPreview" } } } } }
+  /invitations/redeem:
+    post:
+      operationId: redeemInvitation
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationAcceptanceInput" } } } }
+      responses:
+        "200": { description: Invitation redeemed with policy evidence, content: { application/json: { schema: { $ref: "#/components/schemas/InvitationRedemption" } } } }
+        "400": { description: Explicit policy acceptance required }
+        "409": { description: Policy release changed or account conflict }
+  /legal-policies:
+    get:
+      operationId: getLegalPolicies
+      responses:
+        "200": { description: Current immutable policy release, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/LegalPolicyVersion" } } } } }
+  /legal-policies/{versionId}:
+    get:
+      operationId: getLegalPolicyVersion
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, minLength: 1, maxLength: 120 } }
+      responses:
+        "200": { description: Archived immutable policy text, content: { application/json: { schema: { $ref: "#/components/schemas/LegalPolicyVersion" } } } }
+        "404": { description: Unknown policy version }
+  /portal/legal-policies:
+    get:
+      operationId: getMyLegalPolicyStatus
+      responses:
+        "200": { description: Member policy status and history, content: { application/json: { schema: { $ref: "#/components/schemas/LegalPolicyStatus" } } } }
+    post:
+      operationId: acceptLegalPolicies
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/LegalPolicyAcceptanceInput" } } } }
+      responses:
+        "200": { description: Recorded acceptance and acknowledgment, content: { application/json: { schema: { $ref: "#/components/schemas/LegalPolicyStatus" } } } }
+        "400": { description: Explicit acceptance required }
+        "409": { description: Policy release changed }
+  /admin/members/{userId}/legal-policies:
+    get:
+      operationId: getMemberLegalPolicyStatus
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+      responses:
+        "200": { description: Administrator-only acceptance evidence and missing versions, content: { application/json: { schema: { $ref: "#/components/schemas/LegalPolicyStatus" } } } }
+        "404": { description: Member not found }
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/UploadRequest" } } } }
+      responses: { "200": { description: Upload URL, content: { application/json: { schema: { $ref: "#/components/schemas/UploadResponse" } } } } }
+  /storage/documents/{id}:
+    get:
+      operationId: servePrivateDocument
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Authorized private document } }
+  /portal/policies:
+    get:
+      operationId: getPortalPolicies
+      responses: { "200": { description: Published policies and current signer status, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/PortalPolicy" } } } } } }
+  /portal/policies/{versionId}/sign:
+    post:
+      operationId: signPortalPolicy
+      parameters: [{ name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PolicySignatureInput" } } } }
+      responses: { "200": { description: Existing or newly recorded signature, content: { application/json: { schema: { $ref: "#/components/schemas/PolicyEvidence" } } } }, "201": { description: Signature recorded, content: { application/json: { schema: { $ref: "#/components/schemas/PolicyEvidence" } } } } }
+  /portal/policy-evidence/{versionId}:
+    get:
+      operationId: getPortalPolicyEvidence
+      parameters: [{ name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Current user's signature evidence, content: { application/json: { schema: { $ref: "#/components/schemas/PolicyEvidence" } } } } }
+  /portal/policy-evidence/{versionId}/download:
+    get:
+      operationId: downloadPortalPolicyEvidence
+      parameters: [{ name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Downloadable HTML certificate for the current user's immutable signature evidence } }
+  /storage/policies/{versionId}:
+    get:
+      operationId: servePolicyPdf
+      parameters: [{ name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Authorized immutable policy PDF } }
+  /storage/policies/{versionId}/download:
+    get:
+      operationId: downloadPolicyPdf
+      parameters: [{ name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Downloadable immutable policy PDF } }
+  /admin/policies:
+    get:
+      operationId: getAdminPolicies
+      responses: { "200": { description: Published policy versions, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminPolicy" } } } } } }
+    post:
+      operationId: publishAdminPolicy
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/PolicyPublishInput" } } } }
+      responses: { "201": { description: Immutable policy version published, content: { application/json: { schema: { $ref: "#/components/schemas/AdminPolicy" } } } } }
+  /admin/policy-assignment-options:
+    get:
+      operationId: getPolicyAssignmentOptions
+      responses:
+        "200":
+          description: Active members and course cohorts available for assignment
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyAssignmentOptions" }
+  /admin/policy-versions/{versionId}/assignment:
+    parameters:
+      - { name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }
+    get:
+      operationId: getAdminPolicyAssignment
+      responses:
+        "200":
+          description: Current assignment, defaulting to all members for legacy policies
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyAssignmentInput" }
+        "404": { description: Policy not found }
+    put:
+      operationId: setAdminPolicyAssignment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PolicyAssignmentInput" }
+      responses:
+        "200":
+          description: Assignment replaced without changing completed signatures
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PolicyAssignmentInput" }
+        "400": { description: Invalid assignment }
+        "404": { description: Policy not found }
+  /admin/policy-versions/{versionId}/signatures:
+    get:
+      operationId: getAdminPolicySignatures
+      parameters: [{ name: versionId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Completed signatures for an immutable policy version, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminPolicySignature" } } } } } }
+  /admin/policy-signatures/{signatureId}/evidence:
+    get:
+      operationId: downloadAdminPolicySignatureEvidence
+      parameters: [{ name: signatureId, in: path, required: true, schema: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" } }]
+      responses: { "200": { description: Downloadable HTML certificate for immutable signature evidence } }
+components:
+  schemas:
+    LegalPolicySection:
+      type: object
+      required: [id, title, html]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        html: { type: string }
+    LegalPolicyVersion:
+      type: object
+      required: [id, slug, title, kind, publishedAt, contentSha256, sections, requiresReview]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        kind: { type: string, enum: [acceptance, acknowledgment] }
+        publishedAt: { type: string, format: date-time }
+        contentSha256: { type: string }
+        requiresReview: { type: boolean }
+        sections: { type: array, items: { $ref: "#/components/schemas/LegalPolicySection" } }
+    LegalPolicyAcceptanceInput:
+      type: object
+      required: [versionIds, acceptTerms, acceptAcceptableUse, acknowledgePrivacy]
+      properties:
+        versionIds: { type: array, minItems: 3, maxItems: 3, uniqueItems: true, items: { type: string, maxLength: 120 } }
+        acceptTerms: { type: boolean, enum: [true] }
+        acceptAcceptableUse: { type: boolean, enum: [true] }
+        acknowledgePrivacy: { type: boolean, enum: [true] }
+    InvitationAcceptanceInput:
+      allOf:
+        - { $ref: "#/components/schemas/LegalPolicyAcceptanceInput" }
+        - type: object
+          required: [token]
+          properties:
+            token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" }
+    LegalPolicyReceipt:
+      type: object
+      required: [id, userId, clerkUserId, policy, recordedAt, source, invitationId, requestId]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        clerkUserId: { type: string }
+        policy: { $ref: "#/components/schemas/LegalPolicyVersion" }
+        recordedAt: { type: string, format: date-time }
+        source: { type: string, enum: [invitation, portal_review] }
+        invitationId: { type: ["string", "null"] }
+        requestId: { type: string }
+    LegalPolicyStatus:
+      type: object
+      required: [userId, requiresReview, policies, missingVersionIds, receipts]
+      properties:
+        userId: { type: string }
+        requiresReview: { type: boolean }
+        policies: { type: array, items: { $ref: "#/components/schemas/LegalPolicyVersion" } }
+        missingVersionIds: { type: array, items: { type: string } }
+        receipts: { type: array, items: { $ref: "#/components/schemas/LegalPolicyReceipt" } }
+    CprSignupInput:
+      type: object
+      additionalProperties: false
+      required: [session_id, name, credentials, email, phone, type]
+      properties:
+        session_id: { type: string, enum: [2027-01-NM, 2027-02-CO, 2027-03-NY, 2027-04-CA] }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        credentials: { type: string, maxLength: 120 }
+        email: { type: string, minLength: 3, maxLength: 254, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$' }
+        phone: { type: string, maxLength: 40, pattern: '^[0-9+(). x-]*$' }
+        type: { type: string, enum: [etm, hcp, corp] }
+    CprSignupUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        paid: { type: boolean }
+        attended_fri: { type: boolean }
+        attended_sat: { type: boolean }
+        attended_sun: { type: boolean }
+        certified: { type: boolean }
+        notes: { type: string, maxLength: 2000 }
+    CprSignup:
+      allOf:
+        - $ref: "#/components/schemas/CprSignupInput"
+        - type: object
+          required: [id, user_id, rsvp_date, price, paid, attended_fri, attended_sat, attended_sun, certified, notes, confirmation_sent, notice_sent, created_at, updated_at]
+          properties:
+            id: { type: string }
+            user_id: { type: string }
+            rsvp_date: { type: string }
+            price: { type: integer }
+            paid: { type: boolean }
+            attended_fri: { type: boolean }
+            attended_sat: { type: boolean }
+            attended_sun: { type: boolean }
+            certified: { type: boolean }
+            notes: { type: string }
+            confirmation_sent: { type: boolean }
+            notice_sent: { type: boolean }
+            created_at: { type: string }
+            updated_at: { type: string }
+    CprSession:
+      type: object
+      required: [id, state, label, dates, deadline, prices]
+      properties:
+        id: { type: string }
+        state: { type: string }
+        label: { type: string }
+        dates: { type: string }
+        deadline: { type: string }
+        prices:
+          type: object
+          required: [etm, hcp, corp]
+          properties:
+            etm: { type: integer }
+            hcp: { type: integer }
+            corp: { type: integer }
+    CprCatalog:
+      type: object
+      required: [sessions, today, canAdmin]
+      properties:
+        sessions: { type: array, items: { $ref: "#/components/schemas/CprSession" } }
+        today: { type: string }
+        canAdmin: { type: boolean }
+    HealthStatus: { type: object, required: [status], properties: { status: { type: string } } }
+    Profile: { type: object, required: [displayName], properties: { displayName: { type: string }, preferredName: { type: [string, "null"] }, title: { type: [string, "null"] }, department: { type: [string, "null"] }, entity: { type: [string, "null"] }, professionalPhone: { type: [string, "null"] }, city: { type: [string, "null"] }, state: { type: [string, "null"] }, bio: { type: [string, "null"] }, timezone: { type: [string, "null"] } } }
+    PortalMe: { type: object, required: [id, verifiedEmail, role, status, profile, disciplines, titles, assignments, complianceRecords, documents, avatar, integrations, auditEvents, paySummary], properties: { id: { type: string }, verifiedEmail: { type: string }, role: { type: string, enum: [admin, etm] }, status: { type: string }, profile: { $ref: "#/components/schemas/Profile" }, disciplines: { type: array, items: { type: string } }, titles: { type: array, items: { type: string } }, assignments: { type: array, items: { $ref: "#/components/schemas/Assignment" } }, complianceRecords: { type: array, items: { $ref: "#/components/schemas/ComplianceRecord" } }, documents: { type: array, items: { $ref: "#/components/schemas/Document" } }, avatar: { type: [object, "null"], properties: { id: { type: string }, identity: { type: string }, title: { type: string }, assets: { type: array, items: { $ref: "#/components/schemas/AvatarAsset" } } } }, integrations: { type: array, items: { $ref: "#/components/schemas/Integration" } }, auditEvents: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } }, paySummary: { $ref: "#/components/schemas/PaySummary" } } }
+    ProfileUpdate: { type: object, properties: { displayName: { type: string, maxLength: 120 }, preferredName: { type: string, maxLength: 120 }, title: { type: string, maxLength: 160 }, department: { type: string, maxLength: 160 }, entity: { type: string, maxLength: 160 }, professionalPhone: { type: string, maxLength: 32 }, city: { type: string, maxLength: 100 }, state: { type: string, maxLength: 100 }, bio: { type: string, maxLength: 2000 }, timezone: { type: string, maxLength: 80 } } }
+    Assignment: { type: object, required: [id, title, status], properties: { id: { type: string }, title: { type: string }, status: { type: string, enum: [assigned, in_progress, completed] }, dueAt: { type: [string, "null"], format: date-time } } }
+    AssignmentUpdate: { type: object, required: [status], properties: { status: { type: string, enum: [assigned, in_progress, completed] } } }
+    DocumentInput: { type: object, required: [uploadId, fileName, contentType, sizeBytes], properties: { uploadId: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" }, fileName: { type: string, minLength: 1, maxLength: 255 }, contentType: { $ref: "#/components/schemas/DocumentContentType" }, sizeBytes: { type: number, minimum: 1, maximum: 52428800 } } }
+    Document: { type: object, required: [id, fileName, contentType, sizeBytes, status, validationCode, downloadUrl, createdAt], properties: { id: { type: string }, fileName: { type: string }, contentType: { type: string }, sizeBytes: { type: number }, status: { $ref: "#/components/schemas/DocumentStatus" }, validationCode: { type: string }, reviewNote: { type: [string, "null"] }, reviewedAt: { type: [string, "null"], format: date-time }, downloadUrl: { type: [string, "null"] }, createdAt: { type: string, format: date-time } } }
+    AdminDocument: { allOf: [{ $ref: "#/components/schemas/Document" }, { type: object, required: [ownerUserId, ownerEmail], properties: { ownerUserId: { type: string }, ownerEmail: { type: string, pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" } } }] }
+    DocumentStatus: { type: string, enum: [quarantined, approved, rejected] }
+    DocumentContentType: { type: string, enum: [application/pdf, image/jpeg, image/png, video/mp4, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet] }
+    DocumentReviewInput: { type: object, required: [decision], properties: { decision: { type: string, enum: [approve, reject] }, note: { type: string, maxLength: 500 } } }
+    PolicySignatureInput: { type: object, required: [signatureType, consentAccepted], properties: { signatureType: { type: string, enum: [typed, drawn] }, typedSignature: { type: string, minLength: 1, maxLength: 240 }, drawnSignature: { type: string, minLength: 1, maxLength: 65536 }, consentAccepted: { type: boolean, const: true } } }
+    PolicyEvidence: { type: object, required: [policyVersionId, policyTitle, version, fileName, contentSha256, consentText, consentVersion, signerName, signerEmail, signatureType, signatureSha256, signedAt, policyDownloadUrl], properties: { policyVersionId: { type: string }, policyTitle: { type: string }, version: { type: number }, fileName: { type: string }, contentSha256: { type: string }, consentText: { type: string }, consentVersion: { type: string }, signerName: { type: string }, signerEmail: { type: string }, signatureType: { type: string, enum: [typed, drawn] }, typedSignature: { type: [string, "null"] }, signatureSha256: { type: string }, signedAt: { type: string, format: date-time }, policyDownloadUrl: { type: string } } }
+    PortalPolicy: { type: object, required: [id, policyId, slug, title, version, fileName, contentSha256, consentText, consentVersion, publishedAt, downloadUrl, signed, evidence], properties: { id: { type: string }, policyId: { type: string }, slug: { type: string }, title: { type: string }, version: { type: number }, fileName: { type: string }, contentSha256: { type: string }, consentText: { type: string }, consentVersion: { type: string }, publishedAt: { type: string, format: date-time }, downloadUrl: { type: string }, signed: { type: boolean }, evidence: { oneOf: [{ $ref: "#/components/schemas/PolicyEvidence" }, { type: "null" }] } } }
+    PolicyAssignmentInput:
+      type: object
+      required: [audience, cohortId, memberIds]
+      properties:
+        audience: { type: string, enum: [all, cohort, selected] }
+        cohortId: { type: [string, "null"], format: uuid }
+        memberIds: { type: array, maxItems: 1000, uniqueItems: true, items: { type: string, format: uuid } }
+    PolicyAssignmentOption:
+      type: object
+      required: [id, label]
+      properties:
+        id: { type: string }
+        label: { type: string }
+    PolicyAssignmentOptions:
+      type: object
+      required: [members, cohorts]
+      properties:
+        members: { type: array, items: { $ref: "#/components/schemas/PolicyAssignmentOption" } }
+        cohorts: { type: array, items: { $ref: "#/components/schemas/PolicyAssignmentOption" } }
+    PolicyPublishInput: { type: object, required: [uploadId, slug, title, fileName, sizeBytes, consentText, consentVersion], properties: { assignment: { $ref: "#/components/schemas/PolicyAssignmentInput" }, uploadId: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" }, slug: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,119}$" }, title: { type: string, minLength: 1, maxLength: 200 }, fileName: { type: string, minLength: 1, maxLength: 255 }, sizeBytes: { type: number, minimum: 1, maximum: 52428800 }, consentText: { type: string, minLength: 1, maxLength: 4000 }, consentVersion: { type: string, minLength: 1, maxLength: 80 } } }
+    AdminPolicy: { allOf: [{ $ref: "#/components/schemas/PortalPolicy" }, { type: object, required: [publishedByEmail, signatureCount], properties: { publishedByEmail: { type: string }, signatureCount: { type: number } } }] }
+    AdminPolicySignature: { type: object, required: [id, signerName, signerEmail, signatureType, contentSha256, signatureSha256, signedAt, consentVersion, policyDownloadUrl, evidenceDownloadUrl], properties: { id: { type: string }, signerName: { type: string }, signerEmail: { type: string }, signatureType: { type: string, enum: [typed, drawn] }, contentSha256: { type: string }, signatureSha256: { type: string }, signedAt: { type: string, format: date-time }, consentVersion: { type: string }, policyDownloadUrl: { type: string }, evidenceDownloadUrl: { type: string } } }
+    DepartmentAutonomyLevel: { type: string, enum: [observe, recommend, draft, execute_internal, execute_external_approval, restricted] }
+    DepartmentActionType: { type: string, enum: [general, internal_finance, external_communication, financial_transaction, access_change, regulated_submission, deletion, sensitive_record_access] }
+    DepartmentAgent: { type: object, required: [id, slug, name, description, status, autonomyLevel, activeBlueprintVersionId, createdAt, updatedAt], properties: { id: { type: string }, slug: { type: string }, name: { type: string }, description: { type: string }, status: { type: string, enum: [draft, active, paused, archived] }, autonomyLevel: { $ref: "#/components/schemas/DepartmentAutonomyLevel" }, activeBlueprintVersionId: { type: [string, "null"] }, createdAt: { type: string, format: date-time }, updatedAt: { type: string, format: date-time } } }
+    DepartmentBlueprintSection: { type: object, required: [key, name, summary, responsibilities, controls, reports], properties: { key: { type: string }, name: { type: string }, summary: { type: string }, responsibilities: { type: array, items: { type: string } }, controls: { type: array, items: { type: string } }, reports: { type: array, items: { type: string } } } }
+    DepartmentRoadmapItem: { type: object, required: [period, outcomes], properties: { period: { type: string }, outcomes: { type: array, items: { type: string } } } }
+    DepartmentBlueprintPayload: { type: object, required: [mission, authority, scope, sections, policies, complianceCalendar, kpis, risks, roadmap, entities], properties: { mission: { type: string }, authority: { type: array, items: { type: string } }, scope: { type: array, items: { type: string } }, sections: { type: array, items: { $ref: "#/components/schemas/DepartmentBlueprintSection" } }, policies: { type: array, items: { type: string } }, complianceCalendar: { type: object, required: [weekly, monthly, quarterly, annually], properties: { weekly: { type: array, items: { type: string } }, monthly: { type: array, items: { type: string } }, quarterly: { type: array, items: { type: string } }, annually: { type: array, items: { type: string } } } }, kpis: { type: array, items: { type: string } }, risks: { type: array, items: { type: string } }, roadmap: { type: array, items: { $ref: "#/components/schemas/DepartmentRoadmapItem" } }, entities: { type: array, items: { type: string } } } }
+    DepartmentBlueprint: { type: object, required: [id, departmentAgentId, version, title, sourceFileName, status, payload, assumptions, unresolvedQuestions, risks, approvedAt, activatedAt, createdAt, updatedAt], properties: { id: { type: string }, departmentAgentId: { type: string }, version: { type: number }, title: { type: string }, sourceFileName: { type: [string, "null"] }, status: { type: string, enum: [draft, approved, active, archived] }, payload: { $ref: "#/components/schemas/DepartmentBlueprintPayload" }, assumptions: { type: array, items: { type: string } }, unresolvedQuestions: { type: array, items: { type: string } }, risks: { type: array, items: { type: string } }, approvedAt: { type: [string, "null"], format: date-time }, activatedAt: { type: [string, "null"], format: date-time }, createdAt: { type: string, format: date-time }, updatedAt: { type: string, format: date-time } } }
+    DepartmentMember: { type: object, required: [id, departmentAgentId, userId, membershipRole, displayName, verifiedEmail, createdAt], properties: { id: { type: string }, departmentAgentId: { type: string }, userId: { type: string }, membershipRole: { type: string, enum: [lead, member] }, displayName: { type: string }, verifiedEmail: { type: string }, createdAt: { type: string, format: date-time } } }
+    DepartmentToolPolicy: { type: object, required: [id, actionType, label, description, minimumAutonomy, requiresApproval, enabled], properties: { id: { type: string }, actionType: { $ref: "#/components/schemas/DepartmentActionType" }, label: { type: string }, description: { type: string }, minimumAutonomy: { $ref: "#/components/schemas/DepartmentAutonomyLevel" }, requiresApproval: { type: boolean }, enabled: { type: boolean } } }
+    DepartmentWorkItem: { type: object, required: [id, departmentAgentId, blueprintVersionId, assignedToUserId, title, description, sourceSection, status, actionType, priority, dueAt, completionEvidence, blockedReason, completedAt, createdAt, updatedAt], properties: { id: { type: string }, departmentAgentId: { type: string }, blueprintVersionId: { type: [string, "null"] }, assignedToUserId: { type: [string, "null"] }, title: { type: string }, description: { type: string }, sourceSection: { type: [string, "null"] }, status: { type: string, enum: [queued, in_progress, blocked, completed, needs_approval, rejected, overdue] }, actionType: { $ref: "#/components/schemas/DepartmentActionType" }, priority: { type: string, enum: [low, normal, high, urgent] }, dueAt: { type: [string, "null"], format: date-time }, completionEvidence: { type: array, items: { type: object, additionalProperties: true } }, blockedReason: { type: [string, "null"] }, completedAt: { type: [string, "null"], format: date-time }, createdAt: { type: string, format: date-time }, updatedAt: { type: string, format: date-time } } }
+    DepartmentApproval: { type: object, required: [id, departmentAgentId, workItemId, requestedByUserId, approvedByUserId, actionType, status, requestSummary, decisionNote, expiresAt, decidedAt, lockedAt, createdAt], properties: { id: { type: string }, departmentAgentId: { type: string }, workItemId: { type: string }, requestedByUserId: { type: string }, approvedByUserId: { type: [string, "null"] }, actionType: { $ref: "#/components/schemas/DepartmentActionType" }, status: { type: string, enum: [pending, approved, rejected, expired, locked] }, requestSummary: { type: string }, decisionNote: { type: [string, "null"] }, expiresAt: { type: string, format: date-time }, decidedAt: { type: [string, "null"], format: date-time }, lockedAt: { type: [string, "null"], format: date-time }, createdAt: { type: string, format: date-time } } }
+    DepartmentWorkspace: { type: object, required: [department, blueprint, membershipRole, workItems, approvals, metrics], properties: { department: { $ref: "#/components/schemas/DepartmentAgent" }, blueprint: { oneOf: [{ $ref: "#/components/schemas/DepartmentBlueprint" }, { type: "null" }] }, membershipRole: { type: string, enum: [lead, member] }, workItems: { type: array, items: { $ref: "#/components/schemas/DepartmentWorkItem" } }, approvals: { type: array, items: { $ref: "#/components/schemas/DepartmentApproval" } }, metrics: { type: object, required: [open, blocked, overdue, completed, pendingApproval], properties: { open: { type: number }, blocked: { type: number }, overdue: { type: number }, completed: { type: number }, pendingApproval: { type: number } } } } }
+    AdminDepartmentAgent: { type: object, required: [department, blueprints, members, toolPolicies, workItems, approvals], properties: { department: { $ref: "#/components/schemas/DepartmentAgent" }, blueprints: { type: array, items: { $ref: "#/components/schemas/DepartmentBlueprint" } }, members: { type: array, items: { $ref: "#/components/schemas/DepartmentMember" } }, toolPolicies: { type: array, items: { $ref: "#/components/schemas/DepartmentToolPolicy" } }, workItems: { type: array, items: { $ref: "#/components/schemas/DepartmentWorkItem" } }, approvals: { type: array, items: { $ref: "#/components/schemas/DepartmentApproval" } } } }
+    DepartmentAgentUpdate: { type: object, minProperties: 1, properties: { status: { type: string, enum: [draft, active, paused, archived] }, autonomyLevel: { $ref: "#/components/schemas/DepartmentAutonomyLevel" } } }
+    DepartmentMemberInput: { type: object, required: [userId, membershipRole], properties: { userId: { type: string, pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" }, membershipRole: { type: string, enum: [lead, member] } } }
+    DepartmentBlueprintUpdate: { type: object, minProperties: 1, properties: { title: { type: string, minLength: 1, maxLength: 200 }, payload: { $ref: "#/components/schemas/DepartmentBlueprintPayload" }, assumptions: { type: array, maxItems: 30, items: { type: string, maxLength: 500 } }, unresolvedQuestions: { type: array, maxItems: 30, items: { type: string, maxLength: 500 } }, risks: { type: array, maxItems: 30, items: { type: string, maxLength: 500 } } } }
+    DepartmentBlueprintReviewInput: { type: object, required: [action], properties: { action: { type: string, enum: [approve, activate, archive] } } }
+    DepartmentWorkItemInput: { type: object, required: [title, description, actionType, priority], properties: { title: { type: string, minLength: 1, maxLength: 200 }, description: { type: string, maxLength: 4000 }, sourceSection: { type: string, maxLength: 80 }, actionType: { $ref: "#/components/schemas/DepartmentActionType" }, priority: { type: string, enum: [low, normal, high, urgent] }, assignedToUserId: { type: [string, "null"], pattern: "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$" }, dueAt: { type: [string, "null"], format: date-time } } }
+    DepartmentWorkItemUpdate: { type: object, required: [status], properties: { status: { type: string, enum: [queued, in_progress, blocked, completed, needs_approval, rejected, overdue] }, completionEvidence: { type: array, maxItems: 20, items: { type: object, additionalProperties: true } }, blockedReason: { type: [string, "null"], maxLength: 1000 } } }
+    DepartmentApprovalRequestInput: { type: object, required: [requestSummary], properties: { requestSummary: { type: string, minLength: 1, maxLength: 1000 }, expiresInHours: { type: number, minimum: 1, maximum: 168, default: 24 } } }
+    DepartmentApprovalDecisionInput: { type: object, required: [decision], properties: { decision: { type: string, enum: [approve, reject] }, note: { type: string, maxLength: 1000 } } }
+    ComplianceRecord: { type: object, required: [id, requirement, status], properties: { id: { type: string }, requirement: { type: string }, status: { type: string }, completedAt: { type: [string, "null"], format: date-time }, expiresAt: { type: [string, "null"], format: date-time } } }
+    AvatarAsset: { type: object, required: [id, fileName, mediaType, sizeBytes, available, assetKey, version, status], properties: { id: { type: string }, fileName: { type: string }, mediaType: { type: string, enum: [video/mp4, application/vnd.openxmlformats-officedocument.wordprocessingml.document] }, sizeBytes: { type: number, minimum: 0 }, available: { type: boolean }, assetKey: { type: [string, "null"] }, version: { type: number, minimum: 1 }, status: { type: string, enum: [pending, active, superseded] }, metadata: { type: object, additionalProperties: true } } }
+    AvatarCatalogItem: { type: object, required: [id, identity, title, sourceMetadata, assets], properties: { id: { type: string }, identity: { type: string }, title: { type: string }, sourceMetadata: { type: object, additionalProperties: true }, assets: { type: array, items: { $ref: "#/components/schemas/AvatarAsset" } } } }
+    Integration:
+      type: object
+      required: [provider, status, label, launchUrl, description, updatedAt, healthStatus, healthCheckedAt, healthLastSuccessAt]
+      properties:
+        provider: { type: string }
+        status: { type: string, enum: [disconnected, configurable] }
+        label: { type: string }
+        launchUrl: { type: [string, "null"], pattern: "^https://" }
+        description: { type: string }
+        updatedAt: { type: string, format: date-time }
+        healthStatus: { type: string, enum: [unknown, available, unavailable, stale] }
+        healthCheckedAt: { type: [string, "null"], format: date-time }
+        healthLastSuccessAt: { type: [string, "null"], format: date-time }
+    IntegrationUpdate: { type: object, properties: { launchUrl: { type: [string, "null"], pattern: "^https://" }, enabled: { type: boolean } } }
+    AuditEvent: { type: object, required: [id, action, entityType, createdAt], properties: { id: { type: string }, action: { type: string }, entityType: { type: string }, entityId: { type: [string, "null"] }, metadata: { type: object, additionalProperties: true }, createdAt: { type: string, format: date-time } } }
+    PaySummary: { type: object, required: [status, message, provider, launchUrl], properties: { status: { type: string, enum: [not_configured, available, unavailable] }, message: { type: string }, provider: { type: [string, "null"] }, launchUrl: { type: [string, "null"], pattern: "^https://" } } }
+    Member: { type: object, required: [id, role, status, profile], properties: { id: { type: string }, role: { type: string }, status: { type: string }, profile: { $ref: "#/components/schemas/Profile" } } }
+    AdminOverview: { type: object, required: [users, pendingIntakes, assignments, avatars, members, intakes, avatarCatalog, assignmentRecords, complianceRecords, integrations, auditEvents], properties: { users: { type: number }, pendingIntakes: { type: number }, assignments: { type: number }, avatars: { type: number }, members: { type: array, items: { $ref: "#/components/schemas/Member" } }, intakes: { type: array, items: { $ref: "#/components/schemas/Intake" } }, avatarCatalog: { type: array, items: { $ref: "#/components/schemas/AvatarCatalogItem" } }, assignmentRecords: { type: array, items: { $ref: "#/components/schemas/Assignment" } }, complianceRecords: { type: array, items: { $ref: "#/components/schemas/ComplianceRecord" } }, integrations: { type: array, items: { $ref: "#/components/schemas/Integration" } }, auditEvents: { type: array, items: { $ref: "#/components/schemas/AuditEvent" } } } }
+    IntakeInput: { type: object, required: [applicantEmail], properties: { applicantEmail: { type: string }, formType: { type: string, enum: [executive_team, cna, cpr, instructor], default: executive_team }, data: { type: object, additionalProperties: true } } }
+    IntakeUpdate: { type: object, required: [status], properties: { status: { type: string, enum: [submitted, reviewing, approved, rejected] } } }
+    Intake: { type: object, required: [id, status, applicantEmail, formType, reviewData], properties: { id: { type: string }, status: { type: string }, applicantEmail: { type: string }, formType: { type: string, enum: [executive_team, cna, cpr, instructor] }, reviewData: { type: object, additionalProperties: true }, createdAt: { type: string, format: date-time }, invitation: { oneOf: [{ $ref: "#/components/schemas/InvitationDelivery" }, { type: "null" }] } } }
+    InvitationInput: { type: object, required: [email], properties: { email: { type: string }, role: { type: string, enum: [admin, etm] }, expiresInHours: { type: number, minimum: 1, maximum: 720 } } }
+    InvitationCreated: { type: object, required: [id, expiresAt, invitationToken, deliveryStatus, deliveryProvider], properties: { id: { type: string }, expiresAt: { type: string, format: date-time }, invitationToken: { type: string }, deliveryStatus: { type: string, enum: [pending, sent, failed] }, deliveryProvider: { type: string }, failureCode: { type: [string, "null"] } } }
+    InvitationDelivery: { type: object, required: [status, provider], properties: { status: { type: string, enum: [pending, sent, failed, delivered, bounced, suppressed] }, provider: { type: string }, expiresAt: { type: string, format: date-time }, sentAt: { type: [string, "null"], format: date-time }, deliveredAt: { type: [string, "null"], format: date-time }, lastProviderEventAt: { type: [string, "null"], format: date-time }, failureCode: { type: [string, "null"] }, failureMessage: { type: [string, "null"] } } }
+    IntakeWebhookInput: { type: object, required: [formType, submissionId], properties: { formType: { type: string, enum: [executive_team, cna, cpr, instructor] }, submissionId: { type: string, minLength: 1, maxLength: 255 }, applicantEmail: { type: string }, answers: { type: object, additionalProperties: true }, namedValues: { type: object, additionalProperties: true }, data: { type: object, additionalProperties: true } } }
+    IntakeWebhookResponse: { type: object, required: [id, status, duplicate], properties: { id: { type: string }, status: { type: string }, duplicate: { type: boolean } } }
+    ResendWebhookResponse: { type: object, required: [matched, duplicate], properties: { matched: { type: boolean }, duplicate: { type: boolean } } }
+    ResendWebhookInput: { type: object, additionalProperties: true }
+    PortalAppUpdate: { type: object, required: [id, title, summary, deploymentId, publishedAt, read], properties: { id: { type: string }, title: { type: string }, summary: { type: string }, details: { type: [string, "null"] }, link: { type: [string, "null"] }, deploymentId: { type: string }, publishedAt: { type: string, format: date-time }, publishedByName: { type: string }, read: { type: boolean } } }
+    PortalUpdates: { type: object, required: [updates, unreadCount], properties: { updates: { type: array, items: { $ref: "#/components/schemas/PortalAppUpdate" } }, unreadCount: { type: number, minimum: 0 } } }
+    AppUpdateInput: { type: object, required: [title, summary, sendEmail, deploymentId, confirmedNoPatientHealthInformation], properties: { title: { type: string, minLength: 3, maxLength: 100 }, summary: { type: string, minLength: 10, maxLength: 500 }, details: { type: [string, "null"], maxLength: 5000 }, link: { type: [string, "null"], maxLength: 300, pattern: "^/(?!/)[A-Za-z0-9/_-]*(\\?[A-Za-z0-9_=&%-]*)?$" }, sendEmail: { type: boolean }, deploymentId: { type: string, minLength: 1, maxLength: 100 }, confirmedNoPatientHealthInformation: { type: boolean } } }
+    AppUpdateAdmin: { allOf: [{ $ref: "#/components/schemas/PortalAppUpdate" }, { type: object, required: [emailBatch], properties: { emailBatch: { oneOf: [{ $ref: "#/components/schemas/UpdateEmailBatch" }, { type: "null" }] } } }] }
+    UpdateEmailBatch: { type: object, required: [id, publisherName, status, recipientCount, sentCount, failedCount, skippedCount, createdAt], properties: { id: { type: string }, publisherName: { type: string }, status: { type: string, enum: [queued, sending, completed] }, recipientCount: { type: number, minimum: 0 }, sentCount: { type: number, minimum: 0 }, failedCount: { type: number, minimum: 0 }, skippedCount: { type: number, minimum: 0 }, createdAt: { type: string, format: date-time }, completedAt: { type: [string, "null"], format: date-time } } }
+    AdminAppUpdates: { type: object, required: [updates, deploymentReminder], properties: { updates: { type: array, items: { $ref: "#/components/schemas/AppUpdateAdmin" } }, deploymentReminder: { type: boolean } } }
+    AppUpdatePublishResponse: { type: object, required: [update, emailBatch], properties: { update: { $ref: "#/components/schemas/PortalAppUpdate" }, emailBatch: { oneOf: [{ $ref: "#/components/schemas/UpdateEmailBatch" }, { type: "null" }] } } }
+    UpdateReadResponse: { type: object, required: [read], properties: { read: { type: boolean } } }
+    UpdateEmailUnsubscribeInput: { type: object, required: [token], properties: { token: { type: string, minLength: 60, maxLength: 180 } } }
+    UpdateEmailUnsubscribeResponse: { type: object, required: [unsubscribed], properties: { unsubscribed: { type: boolean } } }
+    InvitationToken: { type: object, required: [token], properties: { token: { type: string, pattern: "^[A-Za-z0-9_-]{43}$" } } }
+    InvitationPreview: { type: object, required: [role, expiresAt], properties: { role: { type: string, enum: [admin, etm] }, expiresAt: { type: string, format: date-time } } }
+    InvitationRedemption: { type: object, required: [id, role, status], properties: { id: { type: string }, role: { type: string, enum: [admin, etm] }, status: { type: string, enum: [active] } } }
+    AvatarAssignmentInput: { type: object, required: [avatarAgentId, userId], properties: { avatarAgentId: { type: string }, userId: { type: string } } }
+    AvatarAssignment: { type: object, required: [id, avatarAgentId, userId], properties: { id: { type: string }, avatarAgentId: { type: string }, userId: { type: string } } }
+    UploadRequest: { type: object, required: [name, size, contentType], properties: { name: { type: string, minLength: 1, maxLength: 255 }, size: { type: number, minimum: 1, maximum: 52428800 }, contentType: { $ref: "#/components/schemas/DocumentContentType" } } }
+    UploadResponse: { type: object, required: [uploadURL, uploadToken, uploadId, expiresAt], properties: { uploadURL: { type: string }, uploadToken: { type: string }, uploadId: { type: string }, expiresAt: { type: string, format: date-time } } }
+    ProviderSummary:
+      type: object
+      required: [provider, status, courses, meetings]
+      properties:
+        provider: { type: string, enum: [current_lms, moodle, meetings] }
+        status: { type: string, enum: [connected, disconnected, unavailable] }
+        courses: { type: array, items: { $ref: "#/components/schemas/ProviderCourse" } }
+        meetings: { type: array, items: { $ref: "#/components/schemas/ProviderMeeting" } }
+    ProviderCourse:
+      type: object
+      required: [id, title, status, dueAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [not_started, in_progress, completed, unknown] }
+        dueAt: { type: [string, "null"], format: date-time }
+    ProviderMeeting:
+      type: object
+      required: [id, title, startsAt, endsAt, joinUrl]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        joinUrl: { type: [string, "null"] }
+    TrainingCourse: { type: object, required: [id, slug, title, description, category, durationMinutes, required, status, startedAt, completedAt], properties: { id: { type: string }, slug: { type: string }, title: { type: string }, description: { type: string }, category: { type: string }, durationMinutes: { type: number }, required: { type: boolean }, status: { type: string, enum: [not_started, in_progress, completed] }, startedAt: { type: [string, "null"], format: date-time }, completedAt: { type: [string, "null"], format: date-time } } }
+    TrainingProgressUpdate: { type: object, required: [status], properties: { status: { type: string, enum: [not_started, in_progress, completed] } } }
+    PortalMeeting: { type: object, required: [id, slug, title, description, category, location, startsAt, endsAt, rsvpStatus], properties: { id: { type: string }, slug: { type: string }, title: { type: string }, description: { type: string }, category: { type: string }, location: { type: string }, startsAt: { type: string, format: date-time }, endsAt: { type: string, format: date-time }, rsvpStatus: { type: [string, "null"], enum: [attending, declined, null] } } }
+    MeetingRsvpUpdate: { type: object, required: [status], properties: { status: { type: string, enum: [attending, declined] } } }
+    PortalAnnouncement: { type: object, required: [id, slug, title, body, category, publishedAt, read], properties: { id: { type: string }, slug: { type: string }, title: { type: string }, body: { type: string }, category: { type: string }, publishedAt: { type: string, format: date-time }, read: { type: boolean } } }
+    PortalOpportunity: { type: object, required: [id, slug, title, description, department, location, closesAt, status, applicationStatus, applicationNote], properties: { id: { type: string }, slug: { type: string }, title: { type: string }, description: { type: string }, department: { type: string }, location: { type: string }, closesAt: { type: [string, "null"], format: date-time }, status: { type: string, enum: [open, closed] }, applicationStatus: { type: [string, "null"], enum: [applied, withdrawn, null] }, applicationNote: { type: [string, "null"] } } }
+    OpportunityApplicationUpdate: { type: object, required: [status], properties: { status: { type: string, enum: [applied, withdrawn] }, note: { type: string, maxLength: 1000 } } }
+    CalendlyClassOffering:
+      type: object
+      required: [slug, title, description, category, recommendedDurationMinutes, durationLabel, schedulingNote, calendlyEventTypeName, schedulingUrl, providerConfigured]
+      properties:
+        slug: { type: string, enum: [cpr-bls-provider, cpr-instructor, cna-consultation, cna-course] }
+        title: { type: string }
+        description: { type: string }
+        category: { type: string }
+        recommendedDurationMinutes: { type: number, description: Total instructional minutes; multi-day courses are not continuous appointments. }
+        durationLabel: { type: string }
+        schedulingNote: { type: string }
+        calendlyEventTypeName: { type: string }
+        schedulingUrl: { type: [string, "null"], pattern: "^https://calendly\\.com/.*$" }
+        providerConfigured: { type: boolean }
+    CalendlyClassCatalog: { type: object, required: [connected, accountName, timezone, offerings], properties: { connected: { type: boolean }, accountName: { type: [string, "null"] }, timezone: { type: [string, "null"] }, offerings: { type: array, items: { $ref: "#/components/schemas/CalendlyClassOffering" } } } }
+    CourseOfferingSlug: { type: string, enum: [cpr-bls-provider, cpr-instructor, cna-consultation, cna-course] }
+    CourseCohortStatus: { type: string, enum: [draft, open, closed, cancelled] }
+    CourseInstructor:
+      type: object
+      required: [id, name, state]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        state: { type: string }
+    CourseSession:
+      type: object
+      required: [startsAt, endsAt, kind, location]
+      properties:
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        kind: { type: string, enum: [class, video] }
+        location: { type: string, minLength: 1, maxLength: 300 }
+    CourseCohortInput:
+      type: object
+      additionalProperties: false
+      required: [title, offeringSlug, timezone, instructorId, sessions]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 120 }
+        offeringSlug: { $ref: "#/components/schemas/CourseOfferingSlug" }
+        timezone: { type: string, minLength: 1, maxLength: 80 }
+        instructorId: { type: string, minLength: 1, maxLength: 80 }
+        sessions: { type: array, minItems: 1, maxItems: 14, items: { $ref: "#/components/schemas/CourseSession" } }
+    CourseCohortStatusInput:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, enum: [open, closed, cancelled] }
+    CourseEnrollment:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [active, cancelled] }
+        createdAt: { type: string, format: date-time }
+    CourseCohort:
+      type: object
+      required: [id, title, offeringSlug, timezone, instructorId, sessions, status, capacity, activeEnrollmentCount, myEnrollment]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        offeringSlug: { $ref: "#/components/schemas/CourseOfferingSlug" }
+        timezone: { type: string }
+        instructorId: { type: string }
+        sessions: { type: array, items: { $ref: "#/components/schemas/CourseSession" } }
+        status: { $ref: "#/components/schemas/CourseCohortStatus" }
+        capacity: { type: integer, enum: [1, 8], description: One seat for a private CNA consultation; eight seats for classes. }
+        activeEnrollmentCount: { type: integer, minimum: 0, maximum: 8 }
+        myEnrollment: { oneOf: [{ $ref: "#/components/schemas/CourseEnrollment" }, { type: "null" }] }
+    CourseCohortCatalog:
+      type: object
+      required: [cohorts, instructors, serverTime]
+      properties:
+        cohorts: { type: array, items: { $ref: "#/components/schemas/CourseCohort" } }
+        instructors: { type: array, items: { $ref: "#/components/schemas/CourseInstructor" } }
+        serverTime: { type: string, format: date-time }
+    CourseEnrollmentRosterEntry:
+      type: object
+      required: [id, status, createdAt, memberName, memberEmail]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [active, cancelled] }
+        createdAt: { type: string, format: date-time }
+        memberName: { type: string }
+        memberEmail: { type: string }

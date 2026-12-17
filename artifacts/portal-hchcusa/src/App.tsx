@@ -81,6 +81,7 @@ const clerkAppearance = {
   },
   variables: {
     colorPrimary: "hsl(222, 47%, 11%)",
+    colorPrimaryForeground: "hsl(0, 0%, 100%)",
     colorForeground: "hsl(222, 47%, 11%)",
     colorMutedForeground: "hsl(215, 16%, 47%)",
     colorDanger: "hsl(0, 84%, 60%)",
@@ -97,6 +98,7 @@ const clerkAppearance = {
     card: "!shadow-none !border-0 !bg-transparent !rounded-none",
     footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
     logoImage: "max-h-20 w-auto object-contain",
+    formButtonPrimary: "!text-white hover:!text-white",
   },
 };
 

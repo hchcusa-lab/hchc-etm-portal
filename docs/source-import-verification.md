@@ -63,16 +63,47 @@ secrets, databases, uploaded documents, or member records were copied.
   frontend mismatch, untrusted hosts, successful key pairing, instance mismatch,
   and sanitized HTTP/network/malformed-response failures.
 
+## Sandbox follow-up (2026-12-17)
+
+Verified in an Ubuntu LTS sandbox using Node.js 24.24.0, pnpm 10.33.0, and
+PostgreSQL 18.7 against `import/portal-source-baseline` (through `aaecad7`):
+
+- Merged Clerk UI contrast fixes in PR #2 (`5a709a7`, primary Continue button
+  contrast) and PR #3 (`db1fa36`, dark-mode card headings, labels, inputs, and
+  links). Automated browser verification confirmed `/sign-in` and `/sign-up`
+  contrast in both light and dark modes (13.20:1 dark, 14.25:1 light) and clean
+  rendering of `/`, `/policies`, and `/accept-invite` with zero console errors.
+- Merged dependency security patches in PR #4 (`aaecad7`): `vite` 7.3.8,
+  `http-proxy-middleware` 4.2.2, and `@babel/core>semver` 6.3.2. `pnpm audit`
+  returned zero known vulnerabilities across all severities.
+- Re-verified full workspace typecheck and production build
+  (`PORT=23784 BASE_PATH=/ pnpm run build`), 111 API unit tests, 5 static
+  server/analytics tests, policy-assignment and course-booking DB integration
+  tests, and all 16 auth tests on `aaecad7`.
+- Verified live Clerk development credentials via `pnpm auth:check`
+  (`developmentInstanceConfirmed: true`, `keyPairMatches: true`,
+  `frontendConfigured: true`) and live browser sign-in through the Preview pane
+  into `/workspace` (development first-user admin bootstrap), `/admin/intakes`,
+  and `/admin/integrations`, with zero 4xx/5xx API errors logged during those
+  sessions.
+- Verified `POST /api/integrations/google/intake` end-to-end with
+  `GOOGLE_INTAKE_WEBHOOK_SECRET` and `GOOGLE_INTAKE_AUTO_INVITE=false` using
+  synthetic payloads only: invalid secret returned 401, valid submission
+  returned 201 (`status: "submitted"`, `duplicate: false`) and appeared in
+  `/admin/intakes`, and duplicate submission returned 200 (`duplicate: true`).
+  All synthetic rows and audit events were removed after verification.
+
 ## Not verified / not release-ready
 
-- The original project's development credentials are valid but are not available
-  to the separate repository sandbox. Real browser sign-in, complete invitation
-  redemption, authenticated UI role separation, session revocation, and complete
-  document/policy browser journeys were not exercised. The offline signature
-  tests do not prove those live journeys. No browser recording is claimed.
-- Real Replit storage, Sheets intake, email delivery, scheduling providers, and
-  CNA Buddy SSO were not exercised. Unit tests with controlled transports are
-  not evidence about those live services.
+- Automated authenticated browser sweeps across the remaining `/workspace/*`
+  and `/admin/*` screens, full invitation redemption, non-admin member UI role
+  isolation, session revocation, and end-to-end document/policy browser
+  journeys have not yet been exercised.
+- Real Replit private object storage sidecar, Replit-connector direct Google
+  Sheets polling (`@replit/connectors-sdk` returns 403 outside a Replit Project
+  runtime), live Resend email delivery (kept disabled pending a valid `re_...`
+  API key), scheduling providers, and CNA Buddy SSO were not exercised. Unit
+  tests with controlled transports are not evidence about those live services.
 - Existing Clerk/React peer warnings, Vite bundle-size warnings, and the ignored
   `@clerk/shared` lifecycle script remain visible; no checks were disabled to
   hide them.
